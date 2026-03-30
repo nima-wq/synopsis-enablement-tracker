@@ -1,0 +1,53 @@
+name = "enablement-tracker-v2"
+compatibility_date = "2026-03-31"
+pages_build_output_dir = "./public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "enablement-tracker-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Enablement Tracker v2
+
+This is a more complete Cloudflare starter based on your uploaded enablement dashboard.
+
+## Included
+- Dashboard
+- All Sessions
+- Quarterly Stats
+- Annual View
+- Partner Profiles
+- Activity Types
+- Attendees
+- D1-backed API
+- CSV export
+- Sample data seed
+
+## Deploy
+1. Create a D1 database in Cloudflare
+2. Run `schema.sql`
+3. Put the project in GitHub
+4. Create a Pages project from that repo
+5. Add a D1 binding called `DB`
+6. Build output directory: `public`
+7. Deploy
+
+## Notes
+This version is still a starter, but it is closer to a usable internal app.
+Recommended next upgrades:
+- Cloudflare Access login
+- role-based access
+- attendee-to-session assignment UI
+- certificate records
+- document uploads
+- richer quarterly and annual reports
+
+PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS partners (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,region TEXT,primary_contact TEXT,notes TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS activity_types (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,description TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS sessions (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,session_date TEXT,quarter TEXT,activity_type_id INTEGER,partner_id INTEGER,status TEXT DEFAULT 'Planned',owner TEXT,presenter TEXT,location TEXT,frequency TEXT,target_registrations INTEGER,attendance INTEGER,csat_score REAL,objective TEXT,notes TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY (activity_type_id) REFERENCES activity_types(id) ON DELETE SET NULL,FOREIGN KEY (partner_id) REFERENCES partners(id) ON DELETE SET NULL);
+CREATE TABLE IF NOT EXISTS attendees (id INTEGER PRIMARY KEY AUTOINCREMENT,full_name TEXT NOT NULL,email TEXT,company TEXT,notes TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS session_attendees (id INTEGER PRIMARY KEY AUTOINCREMENT,session_id INTEGER NOT NULL,attendee_id INTEGER NOT NULL,csat_score REAL,created_at TEXT DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,FOREIGN KEY (attendee_id) REFERENCES attendees(id) ON DELETE CASCADE);
+CREATE INDEX IF NOT EXISTS idx_sessions_date ON sessions(session_date);
+CREATE INDEX IF NOT EXISTS idx_sessions_status ON sessions(status);
+CREATE INDEX IF NOT EXISTS idx_sessions_quarter ON sessions(quarter);
